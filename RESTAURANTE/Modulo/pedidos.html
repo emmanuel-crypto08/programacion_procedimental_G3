@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Toma de Pedidos - Salchiwarrior</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css">
+    <script defer src="https://use.fontawesome.com/releases/v5.3.1/js/all.js"></script>
+    <style>
+        body { background-color: #0a0a0a; color: #fff; }
+        .box-pedido { background-color: #141414; border-top: 4px solid #ffdd57; color: #fff; }
+        .box-pedido .label { color: #ffdd57; }
+        .box-pedido .input, .box-pedido .select select { background-color: #202020; color: #fff; border-color: #363636; }
+        .box-pedido .input::placeholder { color: #7a7a7a; }
+        .item-carrito { border-bottom: 1px solid #262626; padding: 10px 0; }
+    </style>
+</head>
+<body>
+    <section class="section">
+        <div class="container">
+            <!-- Encabezado -->
+            <div class="level mb-6">
+                <div class="level-left">
+                    <div>
+                        <h1 class="title is-2 has-text-warning">⚔️ Centro de Mandos: Pedidos ⚔️</h1>
+                        <p class="subtitle is-6 has-text-grey-light">Arma los combos de la tribu guerrera</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="columns">
+                <!-- COLUMNA IZQUIERDA: CONFIGURADOR -->
+                <div class="column is-7">
+                    <div class="box box-pedido">
+                        <h2 class="title is-4 has-text-white mb-5"><i class="fas fa-utensils"></i> Configurar Salchipapa</h2>
+                        
+                        <form id="formPedido">
+                            <!-- Datos del Cliente -->
+                            <div class="columns">
+                                <div class="column is-8">
+                                    <div class="field">
+                                        <label class="label">Nombre del Cliente / Mesa</label>
+                                        <div class="control">
+                                            <input class="input" type="text" id="cliente" placeholder="Ej: Mesa 3 / Juan Pérez" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Tipo de Servicio</label>
+                                        <div class="control">
+                                            <div class="select is-fullwidth">
+                                                <select id="servicio">
+                                                    <option value="Local">Para el Local</option>
+                                                    <option value="Domicilio">Domicilio</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr style="background-color: #262626;">
+
+                            <!-- Selección de Base -->
+                            <div class="columns">
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Selecciona el Tamaño</label>
+                                        <div class="control">
+                                            <div class="select is-fullwidth">
+                                                <select id="productoBase" onchange="actualizarPrecioBase()">
+                                                    <option value="Sencilla-12000" data-precio="12000">Salchi-Recluta (Sencilla) - $12,000</option>
+                                                    <option value="Mediana-18000" data-precio="18000">Salchi-Guerrera (Mediana) - $18,000</option>
+                                                    <option value="Grande-28000" data-precio="28000">Salchi-Titán (Grande) - $28,000</option>
+                                                    <option value="Familiar-45000" data-precio="45000">Apocalipsis Warrior (Familiar) - $45,000</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column is-3">
+                                    <div class="field">
+                                        <label class="label">Cantidad</label>
+                                        <div class="control">
+                                            <input class="input" type="number" id="cantPedido" value="1" min="1">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Agregados (Power-Ups) -->
+                            <div class="field">
+                                <label class="label">Adiciones Extra (Power-Ups)</label>
+                                <div class="control">
+                                    <div class="columns is-multiline">
+                                        <div class="column is-6">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="adicion" value="Queso" data-precio="3000"> Extra Queso Fundido (+$3,000)
+                                            </label>
+                                        </div>
+                                        <div class="column is-6">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="adicion" value="Tocineta" data-precio="4000"> Tocineta de Combate (+$4,000)
+                                            </label>
+                                        </div>
+                                        <div class="column is-6">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="adicion" value="Maicitos" data-precio="2500"> Maicitos Dulces (+$2,500)
+                                            </label>
+                                        </div>
+                                        <div class="column is-6">
+                                            <label class="checkbox">
+                                                <input type="checkbox" class="adicion" value="Costilla" data-precio="5000"> Costilla Ahumada (+$5,000)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Salsas -->
+                            <div class="field">
+                                <label class="label">Salsas del Guerrero (Bañado)</label>
+                                <div class="control">
+                                    <div class="tags">
+                                        <label class="tag is-dark"><input type="checkbox" class="salsa" value="Tártara">&nbsp;Tártara Warrior</label>
+                                        <label class="tag is-dark"><input type="checkbox" class="salsa" value="BBQ">&nbsp;BBQ Ahumada</label>
+                                        <label class="tag is-dark"><input type="checkbox" class="salsa" value="Ajo">&nbsp;Salsa de Ajo</label>
+                                        <label class="tag is-dark"><input type="checkbox" class="salsa" value="Piña">&nbsp;Piña Explosiva</label>
+                                        <label class="tag is-dark"><input type="checkbox" class="salsa" value="Rosada">&nbsp;Rosada Tradicional</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Observaciones -->
+                            <div class="field">
+                                <label class="label">Instrucciones Especiales</label>
+                                <div class="control">
+                                    <input class="input" type="text" id="observaciones" placeholder="Ej: Sin cebolla, salsas aparte...">
+                                </div>
+                            </div>
+
+                            <button type="button" class="button is-warning is-fullwidth has-text-weight-bold" id="btnAgregarItem">
+                                <span class="icon"><i class="fas fa-cart-plus"></i></span>
+                                <span>Cargar al Pedido</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: ORDEN ACTUAL Y RESUMEN -->
+                <div class="column">
+                    <div class="box box-pedido" style="height: 100%; display: flex; flex-direction: column;">
+                        <h2 class="title is-4 has-text-white mb-4"><i class="fas fa-shopping-bag"></i> Orden de Batalla</h2>
+                        
+                        <!-- Lista de productos cargados -->
+                        <div id="listaPedido" style="flex-grow: 1; overflow-y: auto; min-height: 200px;">
+                            <p class="has-text-grey has-text-centered my-5" id="carritoVacio">No hay productos en esta orden.</p>
+                        </div>
+
+                        <hr style="background-color: #262626; margin: 15px 0;">
+
+                        <!-- Totales -->
+                        <div class="has-text-weight-bold is-size-5 mb-4">
+                            <div class="is-flex is-justify-content-space-between">
+                                <span>Total de la Orden:</span>
+                                <span class="has-text-warning" id="totalOrden">$ 0</span>
+                            </div>
+                        </div>
+
+                        <div class="buttons">
+                            <button class="button is-success is-fullwidth has-text-weight-bold" id="btnDespachar" onclick="despacharOrden()">
+                                <span class="icon"><i class="fas fa-check-circle"></i></span>
+                                <span>Despachar a la Cocina</span>
+                            </button>
+                            <button class="button is-danger is-light is-fullwidth is-small" onclick="cancelarTodo()">
+                                Cancelar Todo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+
+        // Cargar estado inicial si se refresca la pantalla
+        document.addEventListener('DOMContentLoaded', () => {
+            if(localStorage.getItem('pedido_actual')) {
+                carrito = JSON.parse(localStorage.getItem('pedido_actual'));
+                const clienteGuardado = localStorage.getItem('cliente_actual');
+                if(clienteGuardado) document.getElementById('cliente').value = clienteGuardado;
+                renderizarCarrito();
+            }
+        });
+
+        document.getElementById('btnAgregarItem').addEventListener('click', () => {
+            const cliente = document.getElementById('cliente').value;
+            if(!cliente) {
+                alert("⚔️ ¡Guerrero! Ingresa el nombre del cliente o el número de mesa.");
+                return;
+            }
+
+            const selectBase = document.getElementById('productoBase');
+            const infoBase = selectBase.value.split('-');
+            const nombreBase = infoBase[0];
+            const precioBase = parseFloat(infoBase[1]);
+            const cantidad = parseInt(document.getElementById('cantPedido').value);
+            
+            // Recoger adiciones
+            let adicionesSeleccionadas = [];
+            let costoAdiciones = 0;
+            document.querySelectorAll('.adicion:checked').forEach(chk => {
+                adicionesSeleccionadas.push(chk.value);
+                costoAdiciones += parseFloat(chk.getAttribute('data-precio'));
+            });
+
+            // Recoger salsas
+            let salsasSeleccionadas = [];
+            document.querySelectorAll('.salsa:checked').forEach(chk => {
+                salsasSeleccionadas.push(chk.value);
+            });
+
+            const observaciones = document.getElementById('observaciones').value;
+            const subtotalItem = (precioBase + costoAdiciones) * cantidad;
+
+            // Construir el objeto del plato
+            const item = {
+                id: Date.now(),
+                nombre: `Salchi-${nombreBase}`,
+                cantidad: cantidad,
+                adiciones: adicionesSeleccionadas.join(', ') || 'Ninguna',
+                salsas: salsasSeleccionadas.join(', ') || 'Sin salsas',
+                observaciones: observaciones,
+                subtotal: subtotalItem
+            };
+
+            carrito.push(item);
+            
+            // Guardar progreso en LocalStorage
+            localStorage.setItem('pedido_actual', JSON.stringify(carrito));
+            localStorage.setItem('cliente_actual', cliente);
+
+            renderizarCarrito();
+            limpiarFormularioPlato();
+        });
+
+        function renderizarCarrito() {
+            const contenedor = document.getElementById('listaPedido');
+            const vacioText = document.getElementById('carritoVacio');
+            
+            contenedor.innerHTML = "";
+            total = 0;
+
+            if (carrito.length === 0) {
+                contenedor.appendChild(vacioText);
+                document.getElementById('totalOrden').innerText = "$ 0";
+                return;
+            }
+
+            carrito.forEach(item => {
+                total += item.subtotal;
+                const div = document.createElement('div');
+                div.className = "item-carrito";
+                div.innerHTML = `
+                    <div class="is-flex is-justify-content-space-between">
+                        <div>
+                            <strong class="has-text-white">${item.cantidad}x ${item.nombre}</strong>
+                            <p class="is-size-7 has-text-grey-light">➕ Extras: ${item.adiciones}</p>
+                            <p class="is-size-7 has-text-warning">🍅 Salsas: ${item.salsas}</p>
+                            ${item.observaciones ? `<p class="is-size-7 has-text-danger-light">💬 "${item.observaciones}"</p>` : ''}
+                        </div>
+                        <div class="has-text-right">
+                            <p class="has-text-weight-bold">$ ${item.subtotal.toLocaleString()}</p>
+                            <button class="button is-small is-danger is-text py-0 px-1" onclick="eliminarItem(${item.id})">Quitar</button>
+                        </div>
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.getElementById('totalOrden').innerText = `$ ${total.toLocaleString()}`;
+        }
+
+        function eliminarItem(id) {
+            carrito = carrito.filter(item => item.id !== id);
+            localStorage.setItem('pedido_actual', JSON.stringify(carrito));
+            renderizarCarrito();
+        }
+
+        function limpiarFormularioPlato() {
+            // Desmarcar todo para el siguiente ítem
+            document.querySelectorAll('.adicion').forEach(c => c.checked = false);
+            document.querySelectorAll('.salsa').forEach(c => c.checked = false);
+            document.getElementById('observaciones').value = "";
+            document.getElementById('cantPedido').value = "1";
+        }
+
+        function despacharOrden() {
+            if(carrito.length === 0) {
+                alert("El carrito está vacío. No puedes enviar una orden fantasma a la cocina.");
+                return;
+            }
+            alert(`⚔️ ¡Orden de ${document.getElementById('cliente').value} enviada con éxito a la línea de cocina por un valor de $${total.toLocaleString()}!`);
+            cancelarTodo();
+        }
+
+        function cancelarTodo() {
+            carrito = [];
+            localStorage.removeItem('pedido_actual');
+            localStorage.removeItem('cliente_actual');
+            document.getElementById('formPedido').reset();
+            renderizarCarrito();
+        }
+    </script>
+</body>
+</html>

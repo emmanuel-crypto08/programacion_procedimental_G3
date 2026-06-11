@@ -1,0 +1,11 @@
+//validate_module_user
+//Nombre (Validar que no tenga numeros ni caracteres especiales)
+//Apellido (Validar que no tenga numeros ni caracteres especiales)
+//Tipo de documento (Validar que sea un numero y tenga 10 digitos)
+//Numero de documento (Validar que sea un numero y tenga 10 digitos)
+//Telefono (Validar que sea un numero y tenga 10 digitos)
+//Correo electronico (Validar que tenga un formato de correo electrónico válido)
+//Genero (Validar que sea una opción válida)
+//Cargo (Validar que sea una opción válida)
+//Fecha de nacimiento (Validar que sea una fecha válida)
+//Contraseña (Validar que tenga al menos 8 caracteres, incluyendo letras y números)

@@ -1,0 +1,9 @@
+ let nombreCliente   = document.getElementById("nombreCliente").value;
+ let nombreMesa       = document.getElementById("nombreMesa").value;
+ let tipoServicio         = document.getElementById("tipoServicio").value;
+ let tamaño       = document.getElementById("tamaño").value;
+ let cantidad          = document.getElementById("cantidad").value; 
+ let adiciones     = document.getElementById("adiciones").value;
+ let cargarPedido      = document.getElementById("cargarPedido").value;
+ let despacharMesa      = document.getElementById("despacharMesa").value;
+ let cancelarPedido      = document.getElementById("cancelarPedido").value;

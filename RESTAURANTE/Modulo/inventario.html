@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventario Persistente - LocalStorage</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css">
+    <script defer src="https://use.fontawesome.com/releases/v5.3.1/js/all.js"></script>
+</head>
+<body>
+    <section class="section">
+        <div class="container">
+            <div class="columns">
+                <!-- Formulario -->
+                <div class="column is-one-third">
+                    <div class="box">
+                        <h1 class="title is-4">Registrar Producto</h1>
+                        <form id="formInventario">
+                            <div class="field">
+                                <label class="label">Código</label>
+                                <div class="control"><input class="input" type="text" id="codigo" required></div>
+                            </div>
+                            <div class="field">
+                                <label class="label">Nombre</label>
+                                <div class="control"><input class="input" type="text" id="nombre" required></div>
+                            </div>
+                            <div class="columns">
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Cantidad</label>
+                                        <div class="control"><input class="input" type="number" id="cantidad" required></div>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <label class="label">Marca</label>
+                                        <div class="control"><input class="input" type="text" id="marca" required></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="button is-link is-fullwidth" id="btnAgregar">
+                                <span>Añadir y Guardar</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Historial -->
+                <div class="column">
+                    <div class="box">
+                        <h2 class="title is-4">Historial Guardado</h2>
+                        <div class="table-container">
+                            <table class="table is-fullwidth is-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Producto</th>
+                                        <th>Marca</th>
+                                        <th>Cant.</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historialCuerpo"></tbody>
+                            </table>
+                        </div>
+                        <button class="button is-danger is-light is-small" onclick="limpiarTodo()">Borrar todo el historial</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const cuerpoTabla = document.getElementById('historialCuerpo');
+        const btnAgregar = document.getElementById('btnAgregar');
+
+        // 1. CARGAR DATOS AL INICIAR
+        document.addEventListener('DOMContentLoaded', () => {
+            const datosGuardados = JSON.parse(localStorage.getItem('inventario')) || [];
+            datosGuardados.forEach(producto => agregarFilaATabla(producto));
+        });
+
+        // 2. FUNCIÓN PARA AGREGAR PRODUCTO
+        btnAgregar.addEventListener('click', () => {
+            const producto = {
+                id: Date.now(), // ID único para poder borrar después
+                cod: document.getElementById('codigo').value,
+                nom: document.getElementById('nombre').value,
+                can: document.getElementById('cantidad').value,
+                mar: document.getElementById('marca').value
+            };
+
+            if (producto.cod && producto.nom && producto.can) {
+                // Guardar en LocalStorage
+                const inventario = JSON.parse(localStorage.getItem('inventario')) || [];
+                inventario.push(producto);
+                localStorage.setItem('inventario', JSON.stringify(inventario));
+
+                // Agregar a la vista
+                agregarFilaATabla(producto);
+                document.getElementById('formInventario').reset();
+            }
+        });
+
+        function agregarFilaATabla(producto) {
+            const fila = document.createElement('tr');
+            fila.setAttribute('data-id', producto.id);
+            fila.innerHTML = `
+                <td>${producto.cod}</td>
+                <td>${producto.nom}</td>
+                <td>${producto.mar}</td>
+                <td>${producto.can}</td>
+                <td>
+                    <button class="button is-small is-danger" onclick="eliminarProducto(${producto.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            cuerpoTabla.prepend(fila);
+        }
+
+        // 3. ELIMINAR INDIVIDUALMENTE
+        function eliminarProducto(id) {
+            let inventario = JSON.parse(localStorage.getItem('inventario'));
+            inventario = inventario.filter(p => p.id !== id);
+            localStorage.setItem('inventario', JSON.stringify(inventario));
+            
+            document.querySelector(`tr[data-id="${id}"]`).remove();
+        }
+
+        // 4. LIMPIAR TODO
+        function limpiarTodo() {
+            if(confirm("¿Seguro que quieres borrar todo?")) {
+                localStorage.removeItem('inventario');
+                cuerpoTabla.innerHTML = "";
+            }
+        }
+    </script>
+</body>
+</html>

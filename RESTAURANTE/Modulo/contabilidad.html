@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Módulo de Contabilidad - Restaurante</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css">
+    <script defer src="https://use.fontawesome.com/releases/v5.3.1/js/all.js"></script>
+</head>
+<body>
+    <section class="section">
+        <div class="container">
+            <!-- Encabezado -->
+            <div class="level">
+                <div class="level-left">
+                    <div class="level-item">
+                        <h1 class="title">Módulo de Contabilidad</h1>
+                    </div>
+                </div>
+                <div class="level-right">
+                    <button class="button is-primary" id="btnAbrirModal">
+                        <span class="icon"><i class="fas fa-plus"></i></span>
+                        <span>Nuevo Registro</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Tarjetas de Totales -->
+            <div class="columns">
+                <div class="column">
+                    <div class="notification is-success is-light">
+                        <p class="heading">Ingresos</p>
+                        <p class="title" id="totalIngresos">$ 0</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="notification is-danger is-light">
+                        <p class="heading">Egresos</p>
+                        <p class="title" id="totalEgresos">$ 0</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="notification is-info is-light">
+                        <p class="heading">Balance Neto</p>
+                        <p class="title" id="totalBalance">$ 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Datos -->
+            <div class="box">
+                <div class="table-container">
+                    <table class="table is-fullwidth is-striped is-hoverable" id="tablaContabilidad">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Concepto</th>
+                                <th>Tipo</th>
+                                <th class="has-text-right">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTabla">
+                            <!-- Los registros aparecerán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ventana Modal para Añadir Registro -->
+    <div class="modal" id="modalRegistro">
+        <div class="modal-background"></div>
+        <div class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title">Añadir Movimiento</p>
+                <button class="delete" aria-label="close" id="btnCerrarModal"></button>
+            </header>
+            <section class="modal-card-body">
+                <form id="formContabilidad">
+                    <div class="field">
+                        <label class="label">Fecha</label>
+                        <div class="control">
+                            <input class="input" type="date" id="fecha" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label">Concepto</label>
+                        <div class="control">
+                            <input class="input" type="text" id="concepto" placeholder="Ej: Venta de almuerzos" required>
+                        </div>
+                    </div>
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Tipo</label>
+                                <div class="control">
+                                    <div class="select is-fullwidth">
+                                        <select id="tipo">
+                                            <option value="ingreso">Ingreso</option>
+                                            <option value="egreso">Egreso</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Valor</label>
+                                <div class="control">
+                                    <input class="input" type="number" id="valor" placeholder="0" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+            <footer class="modal-card-foot">
+                <button class="button is-success" id="btnGuardar">Guardar Registro</button>
+                <button class="button" id="btnCancelar">Cancelar</button>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const modal = document.getElementById('modalRegistro');
+        const btnAbrir = document.getElementById('btnAbrirModal');
+        const btnCerrar = document.getElementById('btnCerrarModal');
+        const btnCancelar = document.getElementById('btnCancelar');
+        const btnGuardar = document.getElementById('btnGuardar');
+        const form = document.getElementById('formContabilidad');
+        
+        let ingresos = 0;
+        let egresos = 0;
+
+        // Abrir y cerrar modal
+        btnAbrir.onclick = () => modal.classList.add('is-active');
+        const cerrarModal = () => modal.classList.remove('is-active');
+        btnCerrar.onclick = cerrarModal;
+        btnCancelar.onclick = cerrarModal;
+
+        // Lógica para guardar y actualizar interfaz
+        btnGuardar.onclick = () => {
+            const fecha = document.getElementById('fecha').value;
+            const concepto = document.getElementById('concepto').value;
+            const tipo = document.getElementById('tipo').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+
+            if (fecha && concepto && valor) {
+                const fila = document.createElement('tr');
+                const tagClass = tipo === 'ingreso' ? 'is-success' : 'is-danger';
+                
+                fila.innerHTML = `
+                    <td>${fecha}</td>
+                    <td>${concepto}</td>
+                    <td><span class="tag ${tagClass}">${tipo.toUpperCase()}</span></td>
+                    <td class="has-text-right">$ ${valor.toLocaleString()}</td>
+                `;
+
+                document.getElementById('cuerpoTabla').appendChild(fila);
+
+                // Actualizar Totales
+                if (tipo === 'ingreso') ingresos += valor;
+                else egresos += valor;
+
+                document.getElementById('totalIngresos').innerText = `$ ${ingresos.toLocaleString()}`;
+                document.getElementById('totalEgresos').innerText = `$ ${egresos.toLocaleString()}`;
+                document.getElementById('totalBalance').innerText = `$ ${(ingresos - egresos).toLocaleString()}`;
+
+                form.reset();
+                cerrarModal();
+            } else {
+                alert("Por favor completa todos los campos.");
+            }
+        };
+    </script>
+</body>
+</html>
