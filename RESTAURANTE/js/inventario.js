@@ -7,31 +7,43 @@ function procesarRegistro() {
     let neto = document.getElementById("valor_total").value;
     let valor = document.getElementById("valor").value;
 
+    let errores = [];
+
     if (fecha.trim() === "") {
-        alert("Error: El campo Fecha es obligatorio.");
+        errores.push("El campo Fecha es obligatorio.");
+        Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Your work has been saved",
+        showConfirmButton: false,
+        timer: 1500
+     });
         return;
     }
 
     if (concepto.trim() === "") {
-        alert("Error: El campo Concepto es obligatorio.");
+        errores.push("El campo Concepto es obligatorio.");
         return;
-    }
-
-    if (concepto.trim().length < 3) {
-        alert("Error: El concepto debe tener al menos 3 caracteres.");
+    } else if (concepto.trim().length < 3) {
+        errores.push("El concepto debe tener al menos 3 caracteres.");
         return;
     }
 
     if (valor.trim() === "") {
-        alert("Error: El campo Valor es obligatorio.");
+        errores.push("El campo Valor es obligatorio.");
+        return;
+    } else {
+        let valorNumerico = parseFloat(valor);
+        if (isNaN(valorNumerico) || valorNumerico <= 0) {
+            errores.push("El valor debe ser un número mayor a 0.");
+            return;
+        }
+    }
+
+    if (errores.length > 0) {
+        alert("🚨 Se encontraron los siguientes errores:\n\n- " + errores.join("\n- "));
         return;
     }
 
-    let valorNumerico = parseFloat(valor);
-    if (isNaN(valorNumerico) || valorNumerico <= 0) {
-        alert("Error: El valor debe ser un número mayor a 0.");
-        return;
-    }
-
-    alert("Registro validado con éxito.");
+    alert("✅ Registro validado con éxito.");
 }

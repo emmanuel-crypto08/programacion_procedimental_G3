@@ -70,7 +70,7 @@
         </div>
     </section>
 
-    <!-- Ventana Modal para Añadir Registro -->
+   
     <div class="modal" id="modalRegistro">
         <div class="modal-background"></div>
         <div class="modal-card">
@@ -125,7 +125,7 @@
     </div>
 
     <script>
-        // Elementos del DOM
+        
         const modal = document.getElementById('modalRegistro');
         const btnAbrir = document.getElementById('btnAbrirModal');
         const btnCerrar = document.getElementById('btnCerrarModal');
@@ -136,13 +136,13 @@
         let ingresos = 0;
         let egresos = 0;
 
-        // Abrir y cerrar modal
+        
         btnAbrir.onclick = () => modal.classList.add('is-active');
         const cerrarModal = () => modal.classList.remove('is-active');
         btnCerrar.onclick = cerrarModal;
         btnCancelar.onclick = cerrarModal;
 
-        // Lógica para guardar y actualizar interfaz
+        
         btnGuardar.onclick = () => {
             const fecha = document.getElementById('fecha').value;
             const concepto = document.getElementById('concepto').value;
@@ -162,7 +162,7 @@
 
                 document.getElementById('cuerpoTabla').appendChild(fila);
 
-                // Actualizar Totales
+              
                 if (tipo === 'ingreso') ingresos += valor;
                 else egresos += valor;
 
